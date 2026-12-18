@@ -1,0 +1,223 @@
+#include <bits/stdc++.h>
+#include "raylib.h"
+
+using namespace std;
+
+int pointnum = 100;
+float gAngle = 90.0f /180.0f * numbers::pi;
+float g = 1;
+float dt = 0.0333;
+float minDistance = 1.0f;
+float maxDistance = 2.0f;
+float repulsionAmount = float(0.07);
+float attractionAmount = float(0.07);
+float velocitywhendistance0 = 0.025;
+float wallbounce = 0.8f;
+float maxrepulsionvel = 0.03f;
+float maxattractionvel = 0.03f;
+
+
+class point { //each point is one of these
+    public:
+    vector<float> position;
+    vector<float> velocity;
+
+};
+
+
+vector<point> gravity(vector<point> points) { //applies gravity
+    for (point& p : points) {
+        p.velocity = {p.velocity[0] + g * dt * cos(gAngle),p.velocity[1] + g * dt * sin(gAngle)};
+    }
+    return points;
+}
+
+
+vector<point> updatepos(vector<point> points) {
+    for (point& p : points) { //updates position and clamps
+        if (p.position == vector<float> {p.position[0] + p.velocity[0], (p.position[1] + p.velocity[1])}) {
+            p.velocity = {0,0};
+            continue;
+        }
+        p.position = {p.position[0] + p.velocity[0], p.position[1] + p.velocity[1]};
+        if (p.position[0] > 16) {
+            p.position[0] = 32 - p.position[0];
+            p.velocity[0] *= -1*wallbounce;
+        }
+        else if (p.position[0] < 0) {
+            p.position[0] = abs(p.position[0]);
+            p.velocity[0] *= -1*wallbounce;
+        }
+        if (p.position[1] > 16) {
+            p.position[1] = 32 - p.position[1];
+            p.velocity[1] *= -1*wallbounce;
+        }
+        else if (p.position[1] < 0) {
+            p.position[1] = abs(p.position[1]);
+            p.velocity[1] *= -1*wallbounce;
+        }
+    }
+    return points;
+}
+
+
+float distance(vector<float> pos1, vector<float> pos2) {
+    return static_cast<float>(sqrt(pow(pos1[0] - pos2[0],2) + pow(pos1[1] - pos2[1],2)));
+}
+
+
+vector<point> repulsion(vector<point> points) {
+    for (int i = 0; i < points.size() - 1; i++) {
+        for (int j = i + 1; j < points.size(); j++) {
+            if (distance(points[i].position, points[j].position) < minDistance && distance(points[i].position, points[j].position) != 0) {
+                float angle;
+                float forcechange = min(float(repulsionAmount * (1 - pow(distance(points[i].position, points[j].position)/minDistance,2))),maxrepulsionvel);
+                float xpos = points[i].position[0] - points[j].position[0];
+                float ypos = points[i].position[1] - points[j].position[1];
+                if (xpos != 0) {
+                    angle = atan(ypos / xpos);
+                } else {
+                    angle = ypos / abs(ypos) * numbers::pi / 2;
+                }
+                if (xpos > 0 && ypos > 0) {
+                    points[i].velocity[0] += forcechange * cos(angle);
+                    points[i].velocity[1] += forcechange * sin(angle);
+                    points[j].velocity[0] += forcechange * cos(angle - numbers::pi);
+                    points[j].velocity[1] += forcechange * sin(angle - numbers::pi);
+                } else if (xpos < 0 && ypos < 0) {
+                    points[j].velocity[0] += forcechange * cos(angle);
+                    points[j].velocity[1] += forcechange * sin(angle);
+                    points[i].velocity[0] += forcechange * cos(angle - numbers::pi);
+                    points[i].velocity[1] += forcechange * sin(angle - numbers::pi);
+                } else if (xpos < 0 && ypos > 0) {
+                    points[i].velocity[0] += forcechange * cos(numbers::pi + angle);
+                    points[i].velocity[1] += forcechange * sin(numbers::pi + angle);
+                    points[j].velocity[0] += forcechange * cos(angle);
+                    points[j].velocity[1] += forcechange * sin(angle);
+                } else if (xpos > 0 && ypos < 0) {
+                    points[j].velocity[0] += forcechange * cos(numbers::pi + angle);
+                    points[j].velocity[1] += forcechange * sin(numbers::pi + angle);
+                    points[i].velocity[0] += forcechange * cos(angle);
+                    points[i].velocity[1] += forcechange * sin(angle);
+                } else if (xpos == 0) {
+                    if (angle == numbers::pi / 2) {
+                        points[i].velocity[1] += forcechange;
+                        points[j].velocity[1] -= forcechange;
+                    } else {
+                        points[i].velocity[1] -= forcechange;
+                        points[j].velocity[1] += forcechange;
+                    }
+                } else if (ypos == 0) {
+                    if (xpos > 0) {
+                        points[i].velocity[0] += forcechange;
+                        points[j].velocity[0] -= forcechange;
+                    } else {
+                        points[i].velocity[0] -= forcechange;
+                        points[j].velocity[0] += forcechange;
+                    }
+                }
+            } else if (distance(points[i].position, points[j].position) == 0) {
+                points[i].velocity[0] += cos(gAngle) * velocitywhendistance0;
+                points[i].velocity[1] += sin(gAngle) * velocitywhendistance0;
+                points[j].velocity[0] += -cos(gAngle) * velocitywhendistance0;
+                points[j].velocity[1] += -sin(gAngle) * velocitywhendistance0;
+            }
+        }
+    }
+    return points;
+}
+
+
+vector<point> attraction(vector<point> points) {
+    for (int i = 0; i < points.size() - 1; i++) {
+        for (int j = i + 1; j < points.size(); j++) {
+            if (distance(points[i].position, points[j].position) > minDistance && distance(points[i].position, points[j].position) < maxDistance) {
+                float angle;
+                float forcechange = min(float(repulsionAmount * (1 - pow(distance(points[i].position, points[j].position)/maxDistance,2))),maxattractionvel);
+                float xpos = points[i].position[0] - points[j].position[0];
+                float ypos = points[i].position[1] - points[j].position[1];
+                if (xpos != 0) {
+                    angle = atan(ypos / xpos);
+                } else {
+                    angle = ypos / abs(ypos) * numbers::pi / 2;
+                }
+                if (xpos > 0 && ypos > 0) {
+                    points[i].velocity[0] += forcechange * cos(angle);
+                    points[i].velocity[1] += forcechange * sin(angle);
+                    points[j].velocity[0] += forcechange * cos(angle - numbers::pi);
+                    points[j].velocity[1] += forcechange * sin(angle - numbers::pi);
+                } else if (xpos < 0 && ypos < 0) {
+                    points[j].velocity[0] += forcechange * cos(angle);
+                    points[j].velocity[1] += forcechange * sin(angle);
+                    points[i].velocity[0] += forcechange * cos(angle - numbers::pi);
+                    points[i].velocity[1] += forcechange * sin(angle - numbers::pi);
+                } else if (xpos < 0 && ypos > 0) {
+                    points[i].velocity[0] += forcechange * cos(numbers::pi + angle);
+                    points[i].velocity[1] += forcechange * sin(numbers::pi + angle);
+                    points[j].velocity[0] += forcechange * cos(angle);
+                    points[j].velocity[1] += forcechange * sin(angle);
+                } else if (xpos > 0 && ypos < 0) {
+                    points[j].velocity[0] += forcechange * cos(numbers::pi + angle);
+                    points[j].velocity[1] += forcechange * sin(numbers::pi + angle);
+                    points[i].velocity[0] += forcechange * cos(angle);
+                    points[i].velocity[1] += forcechange * sin(angle);
+                } else if (xpos == 0) {
+                    if (angle == numbers::pi / 2) {
+                        points[i].velocity[1] += forcechange;
+                        points[j].velocity[1] -= forcechange;
+                    } else {
+                        points[i].velocity[1] -= forcechange;
+                        points[j].velocity[1] += forcechange;
+                    }
+                } else if (ypos == 0) {
+                    if (xpos > 0) {
+                        points[i].velocity[0] += forcechange;
+                        points[j].velocity[0] -= forcechange;
+                    } else {
+                        points[i].velocity[0] -= forcechange;
+                        points[j].velocity[0] += forcechange;
+                    }
+                }
+            } else if (distance(points[i].position, points[j].position) == 0) {
+                points[i].velocity[0] += cos(gAngle) * velocitywhendistance0;
+                points[i].velocity[1] += sin(gAngle) * velocitywhendistance0;
+                points[j].velocity[0] += -cos(gAngle) * velocitywhendistance0;
+                points[j].velocity[1] += -sin(gAngle) * velocitywhendistance0;
+            }
+        }
+    }
+    return points;
+}
+
+
+int main() {
+
+    vector<point> points;
+    for (int i = 0; i < pointnum; i++) {
+        point temppoint= {{float((0+i)%17),float(16-int(i/16))},{0,0}};
+        points.push_back(temppoint);
+    }
+
+
+    InitWindow(256,256,"fluid");
+    SetTargetFPS(1/dt);
+
+    while (!WindowShouldClose()) {
+
+        points = gravity(points);
+        points = repulsion(points);
+        points = attraction(points);
+        points = updatepos(points);
+
+        BeginDrawing();
+            ClearBackground(RAYWHITE);
+
+            for (point p : points) {
+                DrawCircleV(Vector2 {p.position[0]*16,p.position[1]*16}, 4.0f,BLACK);
+            }
+
+        EndDrawing();
+    }
+
+    return 0;
+}
