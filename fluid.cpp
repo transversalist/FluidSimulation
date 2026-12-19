@@ -3,9 +3,9 @@
 
 using namespace std;
 
-int pointnum = 150;
+int pointnum = 100;
 float gAngle = 90.0f /180.0f * numbers::pi;
-float g = 1.5f;
+float g = 1.0f;
 float dt = 0.0333;
 float minDistance = 1.0f;
 float maxDistance = 2.0f;
@@ -13,8 +13,8 @@ float repulsionAmount = float(0.07);
 float attractionAmount = float(0.07);
 float velocitywhendistance0 = 0.025;
 float wallbounce = 0.6f;
-float maxrepulsionvel = 0.03f;
-float maxattractionvel = 0.03f;
+float maxrepulsionvel = 0.05f;
+float maxattractionvel = 0.05f;
 
 
 class point { //each point is one of these
@@ -133,7 +133,7 @@ vector<point> attraction(vector<point> points) {
         for (int j = i + 1; j < points.size(); j++) {
             if (distance(points[i].position, points[j].position) > minDistance && distance(points[i].position, points[j].position) < maxDistance) {
                 float angle;
-                float forcechange = min(float(repulsionAmount * (1 - pow(distance(points[i].position, points[j].position)/maxDistance,2))),maxattractionvel);
+                float forcechange = -min(float(repulsionAmount * (1 - pow(distance(points[i].position, points[j].position)/maxDistance,2))),maxattractionvel);
                 float xpos = points[i].position[0] - points[j].position[0];
                 float ypos = points[i].position[1] - points[j].position[1];
                 if (xpos != 0) {
@@ -211,17 +211,30 @@ int main() {
         //gAngle += 1.0f / 180 * numbers::pi;
 
         BeginDrawing();
+            vector<vector<int>> xy = {{0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},{0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},{0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},{0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},{0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},{0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},{0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},{0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},{0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},{0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},{0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},{0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},{0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},{0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},{0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},{0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0}};
             ClearBackground(RAYWHITE);
             for (int y = 0; y < 16; y++) {
                 for (int x = 0; x < 16; x++) {
                     for (point p: points) {
                         if (int(p.position[0]) == x && int(p.position[1]) == y) {
                             DrawRectangle(x*16,y*16,16,16,BLACK);
-                            DrawRectangle((x+1)*16,y*16,16,16,BLACK);
+                            xy[x][y] = 1;
+                            /*DrawRectangle((x+1)*16,y*16,16,16,BLACK);
                             DrawRectangle(x*16,(y+1)*16,16,16,BLACK);
-                            DrawRectangle((x+1)*16,(y+1)*16,16,16,BLACK);
+                            DrawRectangle((x+1)*16,(y+1)*16,16,16,BLACK);*/
                             break;
                         }
+                    }
+                }
+            }
+
+            for (int y = 1; y < 15; y++) {
+                for (int x = 1; x < 15; x++) {
+                    if (xy[x+1][y] == 1 && xy[x-1][y] == 1 && xy[x][y+1] == 1 && xy[x][y-1] == 1) {
+                        DrawRectangle(x*16,y*16,16,16,BLACK);
+                        /*DrawRectangle((x+1)*16,y*16,16,16,BLACK);
+                        DrawRectangle(x*16,(y+1)*16,16,16,BLACK);
+                        DrawRectangle((x+1)*16,(y+1)*16,16,16,BLACK);*/
                     }
                 }
             }
