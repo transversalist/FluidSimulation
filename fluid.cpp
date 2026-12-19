@@ -3,9 +3,9 @@
 
 using namespace std;
 
-int pointnum = 100;
+int pointnum = 150;
 float gAngle = 90.0f /180.0f * numbers::pi;
-float g = 1.0f;
+float g = 1.5f;
 float dt = 0.0333;
 float minDistance = 1.0f;
 float maxDistance = 2.0f;
@@ -217,6 +217,9 @@ int main() {
                     for (point p: points) {
                         if (int(p.position[0]) == x && int(p.position[1]) == y) {
                             DrawRectangle(x*16,y*16,16,16,BLACK);
+                            DrawRectangle((x+1)*16,y*16,16,16,BLACK);
+                            DrawRectangle(x*16,(y+1)*16,16,16,BLACK);
+                            DrawRectangle((x+1)*16,(y+1)*16,16,16,BLACK);
                             break;
                         }
                     }
