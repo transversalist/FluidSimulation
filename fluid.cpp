@@ -208,7 +208,7 @@ int main() {
         points = repulsion(points);
         points = attraction(points);
         points = updatepos(points);
-        gAngle += 3.0f / 180 * numbers::pi;
+        gAngle += 3.0f / 180 * numbers::pi; //change
 
         BeginDrawing();
             vector<vector<int>> xy = {
