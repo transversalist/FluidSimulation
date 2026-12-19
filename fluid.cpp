@@ -5,14 +5,14 @@ using namespace std;
 
 int pointnum = 100;
 float gAngle = 90.0f /180.0f * numbers::pi;
-float g = 1;
+float g = 1.0f;
 float dt = 0.0333;
 float minDistance = 1.0f;
 float maxDistance = 2.0f;
 float repulsionAmount = float(0.07);
 float attractionAmount = float(0.07);
 float velocitywhendistance0 = 0.025;
-float wallbounce = 0.8f;
+float wallbounce = 0.6f;
 float maxrepulsionvel = 0.03f;
 float maxattractionvel = 0.03f;
 
@@ -208,13 +208,25 @@ int main() {
         points = repulsion(points);
         points = attraction(points);
         points = updatepos(points);
+        //gAngle += 1.0f / 180 * numbers::pi;
 
         BeginDrawing();
             ClearBackground(RAYWHITE);
-
-            for (point p : points) {
-                DrawCircleV(Vector2 {p.position[0]*16,p.position[1]*16}, 4.0f,BLACK);
+            for (int y = 0; y < 16; y++) {
+                for (int x = 0; x < 16; x++) {
+                    for (point p: points) {
+                        if (int(p.position[0]) == x && int(p.position[1]) == y) {
+                            DrawRectangle(x*16,y*16,16,16,BLACK);
+                            break;
+                        }
+                    }
+                }
             }
+
+
+            /*for (point p : points) {
+                DrawCircleV(Vector2 {p.position[0]*16,p.position[1]*16}, 4.0f,BLACK);
+            } */
 
         EndDrawing();
     }
