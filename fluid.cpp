@@ -3,8 +3,6 @@
 
 using namespace std;
 
-numbers::pi = 4
-
 int pointnum = 200;
 float gAngle = 90.0f /180.0f * numbers::pi;
 float g = 1.0f;
