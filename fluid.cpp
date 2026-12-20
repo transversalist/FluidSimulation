@@ -10,11 +10,15 @@ float dt = 0.0333;
 float minDistance = 1.0f;
 float maxDistance = 3.0f;
 float repulsionAmount = float(0.1);
-float attractionAmount = float(0.01);
+float attractionAmount = float(0.005);
 float velocitywhendistance0 = 0.025;
 float wallbounce = 0.6f;
 float maxrepulsionvel = 0.05f;
 float maxattractionvel = 0.05f;
+float zAngle = 90.0f / 180.0f * numbers::pi;
+float xAccel = 0.0f;
+float yAccel = 0.0f;
+
 
 
 class point { //each point is one of these
@@ -26,8 +30,12 @@ class point { //each point is one of these
 
 
 vector<point> gravity(vector<point> points) { //applies gravity
+    float xVector = (g*cos(gAngle)-xAccel);
+    float yVector = (g*sin(gAngle)-yAccel);
+    float newAngle = atan2(yVector, xVector);
+    float newForce = sqrt(pow(xVector,2)+pow(yVector,2));
     for (point& p : points) {
-        p.velocity = {p.velocity[0] + g * dt * cos(gAngle),p.velocity[1] + g * dt * sin(gAngle)};
+        p.velocity = {p.velocity[0] + newForce * sin(zAngle) * dt * cos(newAngle),p.velocity[1] + newForce * sin(zAngle) * dt * sin(newAngle)};
     }
     return points;
 }
@@ -208,7 +216,8 @@ int main() {
         points = repulsion(points);
         points = attraction(points);
         points = updatepos(points);
-        gAngle += 3.0f / 180 * numbers::pi; //change
+        //gAngle += 1.0f / 180 * numbers::pi; //change
+        //zAngle += 1.0f/180 * numbers::pi;
 
         BeginDrawing();
             vector<vector<int>> xy = {
@@ -255,9 +264,9 @@ int main() {
             }
 
 
-            //for (point p : points) {
-              //  DrawCircleV(Vector2 {p.position[0]*16,p.position[1]*16}, 4.0f,BLACK);
-            //}
+            /*for (point p : points) {
+                DrawCircleV(Vector2 {p.position[0]*16,p.position[1]*16}, 4.0f,BLACK);
+            }*/
 
         EndDrawing();
     }
