@@ -29,7 +29,7 @@ class point { //each point is one of these
 };
 
 
-vector<point> gravity(vector<point>& points) { //applies gravity
+void gravity(vector<point>& points) { //applies gravity
     float xVector = (g*cos(gAngle)-xAccel);
     float yVector = (g*sin(gAngle)-yAccel);
     float newAngle = atan2(yVector, xVector);
@@ -37,11 +37,10 @@ vector<point> gravity(vector<point>& points) { //applies gravity
     for (point& p : points) {
         p.velocity = {p.velocity[0] + newForce * sin(zAngle) * dt * cos(newAngle),p.velocity[1] + newForce * sin(zAngle) * dt * sin(newAngle)};
     }
-    return points;
 }
 
 
-vector<point> updatepos(vector<point>& points) {
+void updatepos(vector<point>& points) {
     for (point& p : points) { //updates position and clamps
         if (p.position == vector<float> {p.position[0] + p.velocity[0], (p.position[1] + p.velocity[1])}) {
             p.velocity = {0,0};
@@ -65,7 +64,6 @@ vector<point> updatepos(vector<point>& points) {
             p.velocity[1] *= -1*wallbounce;
         }
     }
-    return points;
 }
 
 
@@ -74,11 +72,11 @@ float distance(vector<float> pos1, vector<float> pos2) {
 }
 
 
-vector<point> repulsion(vector<point>& points) {
+void interaction(vector<point>& points) {
     for (int i = 0; i < points.size() - 1; i++) {
         for (int j = i + 1; j < points.size(); j++) {
             float dis = distance(points[i].position, points[j].position);
-            if (dis < minDistance && dis != 0) {
+            if (dis < minDistance && dis != 0) { //repulsion
                 float forcechange = min(float(repulsionAmount * (1 - pow(distance(points[i].position, points[j].position)/minDistance,2))),maxrepulsionvel);
                 float xpos = points[i].position[0] - points[j].position[0];
                 float ypos = points[i].position[1] - points[j].position[1];
@@ -86,23 +84,8 @@ vector<point> repulsion(vector<point>& points) {
                 points[i].velocity[1]+= ypos/dis * forcechange;
                 points[j].velocity[0]-= xpos/dis * forcechange;
                 points[j].velocity[1]-= ypos/dis * forcechange;
-            } else if (distance(points[i].position, points[j].position) == 0) {
-                points[i].velocity[0] += cos(gAngle) * velocitywhendistance0;
-                points[i].velocity[1] += sin(gAngle) * velocitywhendistance0;
-                points[j].velocity[0] += -cos(gAngle) * velocitywhendistance0;
-                points[j].velocity[1] += -sin(gAngle) * velocitywhendistance0;
             }
-        }
-    }
-    return points;
-}
-
-
-vector<point> attraction(vector<point>& points) {
-    for (int i = 0; i < points.size() - 1; i++) {
-        for (int j = i + 1; j < points.size(); j++) {
-            float dis = distance(points[i].position, points[j].position);
-            if (dis > minDistance && dis < maxDistance) {
+            else if (dis > minDistance && dis < maxDistance) { //attraction
                 float forcechange = -min(float(attractionAmount * (1 - pow(distance(points[i].position, points[j].position)/maxDistance,2))),maxattractionvel);
                 float xpos = points[i].position[0] - points[j].position[0];
                 float ypos = points[i].position[1] - points[j].position[1];
@@ -110,7 +93,8 @@ vector<point> attraction(vector<point>& points) {
                 points[i].velocity[1]+= ypos/dis * forcechange;
                 points[j].velocity[0]-= xpos/dis * forcechange;
                 points[j].velocity[1]-= ypos/dis * forcechange;
-            } else if (distance(points[i].position, points[j].position) == 0) {
+            }
+            else if (dis == 0) {
                 points[i].velocity[0] += cos(gAngle) * velocitywhendistance0;
                 points[i].velocity[1] += sin(gAngle) * velocitywhendistance0;
                 points[j].velocity[0] += -cos(gAngle) * velocitywhendistance0;
@@ -118,7 +102,6 @@ vector<point> attraction(vector<point>& points) {
             }
         }
     }
-    return points;
 }
 
 
@@ -136,10 +119,10 @@ int main() {
 
     while (!WindowShouldClose()) {
 
-        points = gravity(points);
-        points = repulsion(points);
-        points = attraction(points);
-        points = updatepos(points);
+        gravity(points);
+        interaction(points);
+        //attraction(points);
+        updatepos(points);
         //gAngle += 0.5f / 180 * numbers::pi; //change
         //zAngle += 1.0f/180 * numbers::pi;
 
@@ -169,7 +152,7 @@ int main() {
 
             for (int y = 0; y < 16; y++) {
                 for (int x = 0; x < 16; x++) {
-                    for (point p: points) {
+                    for (point& p: points) {
                         if (int(p.position[0]) == x && int(p.position[1]) == y) {
                             DrawRectangle((x)*16,(y)*16,16,16,BLACK);
                             xy[x+1][y+1]=1;
