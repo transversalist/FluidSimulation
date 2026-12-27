@@ -3,13 +3,13 @@
 
 using namespace std;
 
-int pointnum = 200;
+int pointnum = 150;
 float gAngle = 90.0f /180.0f * numbers::pi;
-float g = 1.0f;
+float g = 0.0f;
 float dt = 0.0333;
-float minDistance = 1.0f;
+float minDistance = 1.1f;
 float maxDistance = 3.0f;
-float repulsionAmount = float(0.5);
+float repulsionAmount = float(0.15);
 float attractionAmount = float(0.005);
 float velocitywhendistance0 = 0.025;
 float wallbounce = 0.6f;
@@ -19,7 +19,8 @@ float zAngle = 90.0f / 180.0f * numbers::pi;
 float xAccel = 0.0f;
 float yAccel = 0.0f;
 float visDistance = 1.0f;
-float viscosity = 0.02f;
+float viscosity = 0.03f;
+float maxweight = 0.8f;
 
 
 
@@ -103,7 +104,7 @@ void interaction(vector<point>& points) {
                 points[j].velocity[1] += -sin(gAngle) * velocitywhendistance0;
             }
             if (dis < visDistance) {
-                float weight = 1 - (dis/visDistance);
+                float weight = max(maxweight - (dis/visDistance),0.0f);
                 float velDiffx = points[j].velocity[0] - points[i].velocity[0];
                 float velDiffy = points[j].velocity[1] - points[i].velocity[1];
                 points[i].velocity[0] += velDiffx*viscosity*weight;
@@ -132,7 +133,6 @@ int main() {
 
         gravity(points);
         interaction(points);
-        //attraction(points);
         updatepos(points);
         //gAngle += 0.5f / 180 * numbers::pi; //change
         //zAngle += 1.0f/180 * numbers::pi;
