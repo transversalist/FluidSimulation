@@ -9,7 +9,7 @@ float g = 1.0f;
 float dt = 0.0333;
 float minDistance = 1.0f;
 float maxDistance = 3.0f;
-float repulsionAmount = float(0.1);
+float repulsionAmount = float(0.5);
 float attractionAmount = float(0.005);
 float velocitywhendistance0 = 0.025;
 float wallbounce = 0.6f;
@@ -18,6 +18,8 @@ float maxattractionvel = 0.05f;
 float zAngle = 90.0f / 180.0f * numbers::pi;
 float xAccel = 0.0f;
 float yAccel = 0.0f;
+float visDistance = 1.0f;
+float viscosity = 0.02f;
 
 
 
@@ -33,7 +35,7 @@ void gravity(vector<point>& points) { //applies gravity
     float xVector = (g*cos(gAngle)-xAccel);
     float yVector = (g*sin(gAngle)-yAccel);
     float newAngle = atan2(yVector, xVector);
-    float newForce = sqrt(pow(xVector,2)+pow(yVector,2));
+    float newForce = sqrt(xVector*xVector+yVector*yVector);
     for (point& p : points) {
         p.velocity = {p.velocity[0] + newForce * sin(zAngle) * dt * cos(newAngle),p.velocity[1] + newForce * sin(zAngle) * dt * sin(newAngle)};
     }
@@ -68,7 +70,7 @@ void updatepos(vector<point>& points) {
 
 
 float distance(vector<float> pos1, vector<float> pos2) {
-    return static_cast<float>(sqrt(pow(pos1[0] - pos2[0],2) + pow(pos1[1] - pos2[1],2)));
+    return static_cast<float>(sqrt((pos1[0] - pos2[0]) * (pos1[0]-pos2[0]) + (pos1[1] - pos2[1])*(pos1[1] - pos2[1])));
 }
 
 
@@ -77,7 +79,7 @@ void interaction(vector<point>& points) {
         for (int j = i + 1; j < points.size(); j++) {
             float dis = distance(points[i].position, points[j].position);
             if (dis < minDistance && dis != 0) { //repulsion
-                float forcechange = min(float(repulsionAmount * (1 - pow(distance(points[i].position, points[j].position)/minDistance,2))),maxrepulsionvel);
+                float forcechange = min(float(repulsionAmount * (1 - (dis/minDistance)*(dis/minDistance))),maxrepulsionvel);
                 float xpos = points[i].position[0] - points[j].position[0];
                 float ypos = points[i].position[1] - points[j].position[1];
                 points[i].velocity[0]+= xpos/dis * forcechange;
@@ -86,7 +88,7 @@ void interaction(vector<point>& points) {
                 points[j].velocity[1]-= ypos/dis * forcechange;
             }
             else if (dis > minDistance && dis < maxDistance) { //attraction
-                float forcechange = -min(float(attractionAmount * (1 - pow(distance(points[i].position, points[j].position)/maxDistance,2))),maxattractionvel);
+                float forcechange = -min(float(attractionAmount * (1 - (dis/maxDistance) * (dis/maxDistance))),maxattractionvel);
                 float xpos = points[i].position[0] - points[j].position[0];
                 float ypos = points[i].position[1] - points[j].position[1];
                 points[i].velocity[0]+= xpos/dis * forcechange;
@@ -99,6 +101,15 @@ void interaction(vector<point>& points) {
                 points[i].velocity[1] += sin(gAngle) * velocitywhendistance0;
                 points[j].velocity[0] += -cos(gAngle) * velocitywhendistance0;
                 points[j].velocity[1] += -sin(gAngle) * velocitywhendistance0;
+            }
+            if (dis < visDistance) {
+                float weight = 1 - (dis/visDistance);
+                float velDiffx = points[j].velocity[0] - points[i].velocity[0];
+                float velDiffy = points[j].velocity[1] - points[i].velocity[1];
+                points[i].velocity[0] += velDiffx*viscosity*weight;
+                points[i].velocity[1] += velDiffy*viscosity*weight;
+                points[j].velocity[0] -= velDiffx*viscosity*weight;
+                points[j].velocity[1] -= velDiffy*viscosity*weight;
             }
         }
     }
@@ -150,7 +161,7 @@ int main() {
             ClearBackground(RAYWHITE);
 
 
-            for (int y = 0; y < 16; y++) {
+            /*for (int y = 0; y < 16; y++) {
                 for (int x = 0; x < 16; x++) {
                     for (point& p: points) {
                         if (int(p.position[0]) == x && int(p.position[1]) == y) {
@@ -168,12 +179,12 @@ int main() {
                         DrawRectangle((x-1)*16,(y-1)*16,16,16,BLACK);
                     }
                 }
-            }
-
-
-            /*for (point p : points) {
-                DrawCircleV(Vector2 {p.position[0]*16,p.position[1]*16}, 4.0f,BLACK);
             }*/
+
+
+            for (point p : points) {
+                DrawCircleV(Vector2 {p.position[0]*16,p.position[1]*16}, 4.0f,BLACK);
+            }
 
         EndDrawing();
     }
