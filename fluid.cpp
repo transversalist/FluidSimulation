@@ -24,13 +24,14 @@ float viscosity = 0.03f;
 float maxweight = 1.0f;
 bool anglechange = false;
 bool zanglechange = false;
+float densityradius = 2.0f;
 
 
 class point { //each point is one of these
     public:
     vector<float> position;
     vector<float> velocity;
-
+    float density;
 };
 
 
@@ -72,10 +73,25 @@ void updatepos(vector<point>& points) {
 }
 
 
+
 float distance(vector<float> pos1, vector<float> pos2) {
     return static_cast<float>(sqrt((pos1[0] - pos2[0]) * (pos1[0]-pos2[0]) + (pos1[1] - pos2[1])*(pos1[1] - pos2[1])));
 }
 
+void densityapply(vector<point>& points) {
+    for (int i = 0; i < points.size(); i++) {
+        points[i].density = 0;
+    }
+    for (int i = 0; i < points.size()-1; i++) {
+        for (int j = i + 1; j < points.size(); j++) {
+            float dis = distance(points[i].position, points[j].position);
+            if (dis < minvisDistance) {
+                points[i].density+=(1-dis/minvisDistance)*(1-dis/minvisDistance);
+                points[j].density+=(1-dis/minvisDistance)*(1-dis/minvisDistance);
+            }
+        }
+    }
+}
 
 void interaction(vector<point>& points) {
     for (int i = 0; i < points.size() - 1; i++) {
@@ -134,6 +150,7 @@ int main() {
     while (!WindowShouldClose()) {
 
         gravity(points);
+        densityapply(points);
         interaction(points);
         updatepos(points);
         if (anglechange) {
