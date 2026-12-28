@@ -1,10 +1,10 @@
 #include <bits/stdc++.h>
-#include "raylib.h"
+#include "ncurses.h"
 
 using namespace std;
 const float pi=4;
 const int pointnum = 150;
-const float gAngle = 90.0f /180.0f * pi;
+ float gAngle = 90.0f /180.0f * pi;
 const float g = 0.75f;
 const float dt = 0.0333;
 const float minDistance = 1.0f;
@@ -15,7 +15,7 @@ const float velocitywhendistance0 = 0.025;
 const float wallbounce = 1.0f;
 const float maxrepulsionvel = 0.05f;
 const float maxattractionvel = 0.05f;
-const float zAngle = 90.0f / 180.0f * pi;
+ float zAngle = 90.0f / 180.0f * pi;
 const float xAccel = 0.0f;
 const float yAccel = 0.0f;
 const float visDistance = 1.0f;
@@ -23,7 +23,7 @@ const float minvisDistance = 0.1f;
 const float viscosity = 0.03f;
 const float maxweight = 1.0f;
 const bool anglechange = false;
-const bool zanglechange = true;
+ bool zanglechange = true;
 
 class point { //each point is one of these
     public:
@@ -122,74 +122,50 @@ void interaction(vector<point>& points) {
 
 
 int main() {
-
+    initscr();
+    cbreak();
+    noecho();
     vector<point> points;
     for (int i = 0; i < pointnum; i++) {
         point temppoint= {{float((0+i)%17),float(16-int(i/16))},{0,0}};
         points.push_back(temppoint);
     }
 
-
-    InitWindow(256,256,"fluid");
-    SetTargetFPS(1/dt);
-
-    while (!WindowShouldClose()) {
-
-        gravity(points);
-        interaction(points);
-        updatepos(points);
-
-        BeginDrawing();
-            bool xy[18][18] = {
-                {1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1},
-                {1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
-                {1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
-                {1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
-                {1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
-                {1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
-                {1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
-                {1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
-                {1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
-                {1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
-                {1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
-                {1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
-                {1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
-                {1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
-                {1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
-                {1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
-                {1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
-                {1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1}
-            };
-            ClearBackground(RAYWHITE);
-
-
-            /*for (int y = 0; y < 16; y++) {
-                for (int x = 0; x < 16; x++) {
-                    for (point& p: points) {
-                        if (int(p.position[0]) == x && int(p.position[1]) == y) {
-                            DrawRectangle((x)*16,(y)*16,16,16,BLACK);
-                            xy[x+1][y+1]=1;
-                            break;
-                        }
-                    }
-                }
-            }
-
-            for (int y = 1; y < 17; y++) {
-                for (int x = 1; x < 17; x++) {
-                    if (xy[x+1][y] == 1 && xy[x-1][y] == 1 && xy[x][y+1] == 1 && xy[x][y-1] == 1) {
-                        DrawRectangle((x-1)*16,(y-1)*16,16,16,BLACK);
-                    }
-                }
-            }*/
-
+    while (true) {
+        clear();
+        if (anglechange) {
+            gAngle += 2.5f / 180 * pi; //change
+        }
+        if (zanglechange) {
+            zAngle += 1.0f/180 * pi;
+        }
+        bool xy[18][18] = {
+            {1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1},
+            {1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
+            {1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
+            {1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
+            {1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
+            {1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
+            {1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
+            {1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
+            {1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
+            {1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
+            {1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
+            {1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
+            {1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
+            {1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
+            {1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
+            {1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
+            {1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
+            {1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1}
+        };
 
             for (point p : points) {
-                DrawCircleV(Vector2 {p.position[0]*16,p.position[1]*16}, 4.0f,BLACK);
+                move(p.position[1],p.position[0]);
+                printw("█");
             }
-
-        EndDrawing();
+        refresh();
     }
-
+    endwin();
     return 0;
 }
