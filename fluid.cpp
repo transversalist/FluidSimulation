@@ -74,7 +74,7 @@ void updatepos(vector<point>& points) {
 
 
 
-float distance(vector<float> pos1, vector<float> pos2) {
+float distance(float pos1[2], float pos2[2]) {
     return static_cast<float>(sqrt((pos1[0] - pos2[0]) * (pos1[0]-pos2[0]) + (pos1[1] - pos2[1])*(pos1[1] - pos2[1])));
 }
 
@@ -161,7 +161,7 @@ int main() {
         };
 
             for (point p : points) {
-                move(p.position[1],p.position[0]);
+                move((int)p.position[1],(int)p.position[0]);
                 printw("█");
             }
         refresh();
