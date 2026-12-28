@@ -3,35 +3,32 @@
 
 using namespace std;
 
-int pointnum = 150;
-float gAngle = 90.0f /180.0f * numbers::pi;
-float g = 0.75f;
-float dt = 0.0333;
-float minDistance = 1.0f;
-float maxDistance = 3.0f;
-float repulsionAmount = float(0.2);
-float attractionAmount = float(0.005);
-float velocitywhendistance0 = 0.025;
-float wallbounce = 1.0f;
-float maxrepulsionvel = 0.07f;
-float maxattractionvel = 0.05f;
-float zAngle = 90.0f / 180.0f * numbers::pi;
-float xAccel = 0.0f;
-float yAccel = 0.0f;
-float visDistance = 1.0f;
-float minvisDistance = 0.1f;
-float viscosity = 0.03f;
-float maxweight = 1.0f;
-bool anglechange = false;
-bool zanglechange = false;
-float densityradius = 2.0f;
-
+const int pointnum = 150;
+const float gAngle = 90.0f /180.0f * numbers::pi;
+const float g = 0.75f;
+const float dt = 0.0333;
+const float minDistance = 1.0f;
+const float maxDistance = 3.0f;
+const float repulsionAmount = float(0.2);
+const float attractionAmount = float(0.005);
+const float velocitywhendistance0 = 0.025;
+const float wallbounce = 1.0f;
+const float maxrepulsionvel = 0.05f;
+const float maxattractionvel = 0.05f;
+const float zAngle = 90.0f / 180.0f * numbers::pi;
+const float xAccel = 0.0f;
+const float yAccel = 0.0f;
+const float visDistance = 1.0f;
+const float minvisDistance = 0.1f;
+const float viscosity = 0.03f;
+const float maxweight = 1.0f;
+const bool anglechange = false;
+const bool zanglechange = true;
 
 class point { //each point is one of these
     public:
     vector<float> position;
     vector<float> velocity;
-    float density;
 };
 
 
@@ -78,20 +75,6 @@ float distance(vector<float> pos1, vector<float> pos2) {
     return static_cast<float>(sqrt((pos1[0] - pos2[0]) * (pos1[0]-pos2[0]) + (pos1[1] - pos2[1])*(pos1[1] - pos2[1])));
 }
 
-void densityapply(vector<point>& points) {
-    for (int i = 0; i < points.size(); i++) {
-        points[i].density = 0;
-    }
-    for (int i = 0; i < points.size()-1; i++) {
-        for (int j = i + 1; j < points.size(); j++) {
-            float dis = distance(points[i].position, points[j].position);
-            if (dis < minvisDistance) {
-                points[i].density+=(1-dis/minvisDistance)*(1-dis/minvisDistance);
-                points[j].density+=(1-dis/minvisDistance)*(1-dis/minvisDistance);
-            }
-        }
-    }
-}
 
 void interaction(vector<point>& points) {
     for (int i = 0; i < points.size() - 1; i++) {
@@ -115,13 +98,13 @@ void interaction(vector<point>& points) {
                 points[j].velocity[0]-= xpos/dis * forcechange;
                 points[j].velocity[1]-= ypos/dis * forcechange;
             }
-            else if (dis == 0) {
+            else if (dis == 0) { //when points are at the same position
                 points[i].velocity[0] += cos(gAngle) * velocitywhendistance0;
                 points[i].velocity[1] += sin(gAngle) * velocitywhendistance0;
                 points[j].velocity[0] += -cos(gAngle) * velocitywhendistance0;
                 points[j].velocity[1] += -sin(gAngle) * velocitywhendistance0;
             }
-            if (dis < visDistance && dis > minvisDistance) {
+            if (dis < visDistance && dis > minvisDistance) { //viscosity
                 float weight = max(maxweight - (dis/visDistance),0.0f);
                 float velDiffx = points[j].velocity[0] - points[i].velocity[0];
                 float velDiffy = points[j].velocity[1] - points[i].velocity[1];
@@ -150,7 +133,6 @@ int main() {
     while (!WindowShouldClose()) {
 
         gravity(points);
-        densityapply(points);
         interaction(points);
         updatepos(points);
         if (anglechange) {
@@ -185,7 +167,7 @@ int main() {
             ClearBackground(RAYWHITE);
 
 
-            for (int y = 0; y < 16; y++) {
+            /*for (int y = 0; y < 16; y++) {
                 for (int x = 0; x < 16; x++) {
                     for (point& p: points) {
                         if (int(p.position[0]) == x && int(p.position[1]) == y) {
@@ -203,12 +185,12 @@ int main() {
                         DrawRectangle((x-1)*16,(y-1)*16,16,16,BLACK);
                     }
                 }
-            }
-
-
-            /*for (point p : points) {
-                DrawCircleV(Vector2 {p.position[0]*16,p.position[1]*16}, 4.0f,BLACK);
             }*/
+
+
+            for (point p : points) {
+                DrawCircleV(Vector2 {p.position[0]*16,p.position[1]*16}, 4.0f,BLACK);
+            }
 
         EndDrawing();
     }
