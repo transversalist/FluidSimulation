@@ -5,23 +5,25 @@ using namespace std;
 
 int pointnum = 150;
 float gAngle = 90.0f /180.0f * numbers::pi;
-float g = 0.0f;
+float g = 0.75f;
 float dt = 0.0333;
-float minDistance = 1.1f;
+float minDistance = 1.0f;
 float maxDistance = 3.0f;
-float repulsionAmount = float(0.15);
+float repulsionAmount = float(0.2);
 float attractionAmount = float(0.005);
 float velocitywhendistance0 = 0.025;
-float wallbounce = 0.6f;
-float maxrepulsionvel = 0.05f;
+float wallbounce = 1.0f;
+float maxrepulsionvel = 0.07f;
 float maxattractionvel = 0.05f;
 float zAngle = 90.0f / 180.0f * numbers::pi;
 float xAccel = 0.0f;
 float yAccel = 0.0f;
 float visDistance = 1.0f;
+float minvisDistance = 0.1f;
 float viscosity = 0.03f;
-float maxweight = 0.8f;
-
+float maxweight = 1.0f;
+bool anglechange = false;
+bool zanglechange = false;
 
 
 class point { //each point is one of these
@@ -103,7 +105,7 @@ void interaction(vector<point>& points) {
                 points[j].velocity[0] += -cos(gAngle) * velocitywhendistance0;
                 points[j].velocity[1] += -sin(gAngle) * velocitywhendistance0;
             }
-            if (dis < visDistance) {
+            if (dis < visDistance && dis > minvisDistance) {
                 float weight = max(maxweight - (dis/visDistance),0.0f);
                 float velDiffx = points[j].velocity[0] - points[i].velocity[0];
                 float velDiffy = points[j].velocity[1] - points[i].velocity[1];
@@ -134,8 +136,13 @@ int main() {
         gravity(points);
         interaction(points);
         updatepos(points);
-        //gAngle += 0.5f / 180 * numbers::pi; //change
-        //zAngle += 1.0f/180 * numbers::pi;
+        if (anglechange) {
+            gAngle += 2.5f / 180 * numbers::pi; //change
+        }
+        if (zanglechange) {
+            zAngle += 1.0f/180 * numbers::pi;
+        }
+
 
         BeginDrawing();
             vector<vector<int>> xy = {
@@ -161,7 +168,7 @@ int main() {
             ClearBackground(RAYWHITE);
 
 
-            /*for (int y = 0; y < 16; y++) {
+            for (int y = 0; y < 16; y++) {
                 for (int x = 0; x < 16; x++) {
                     for (point& p: points) {
                         if (int(p.position[0]) == x && int(p.position[1]) == y) {
@@ -179,12 +186,12 @@ int main() {
                         DrawRectangle((x-1)*16,(y-1)*16,16,16,BLACK);
                     }
                 }
-            }*/
-
-
-            for (point p : points) {
-                DrawCircleV(Vector2 {p.position[0]*16,p.position[1]*16}, 4.0f,BLACK);
             }
+
+
+            /*for (point p : points) {
+                DrawCircleV(Vector2 {p.position[0]*16,p.position[1]*16}, 4.0f,BLACK);
+            }*/
 
         EndDrawing();
     }
