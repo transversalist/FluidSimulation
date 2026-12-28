@@ -10,7 +10,10 @@ FetchContent_Declare(
         GIT_TAG 5.5
 )
 FetchContent_MakeAvailable(raylib)
+set(CURSES_NEED_NCURSES TRUE)
+find_package(Curses REQUIRED)
 
 add_executable(fluid
         fluid.cpp)
 target_link_libraries(fluid raylib)
+target_link_libraries(fluid ${CURSES_LIBRARIES})
