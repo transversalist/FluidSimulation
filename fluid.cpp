@@ -2,9 +2,9 @@
 #include "raylib.h"
 
 using namespace std;
-
+const float pi=4;
 const int pointnum = 150;
-const float gAngle = 90.0f /180.0f * numbers::pi;
+const float gAngle = 90.0f /180.0f * pi;
 const float g = 0.75f;
 const float dt = 0.0333;
 const float minDistance = 1.0f;
@@ -15,7 +15,7 @@ const float velocitywhendistance0 = 0.025;
 const float wallbounce = 1.0f;
 const float maxrepulsionvel = 0.05f;
 const float maxattractionvel = 0.05f;
-const float zAngle = 90.0f / 180.0f * numbers::pi;
+const float zAngle = 90.0f / 180.0f * pi;
 const float xAccel = 0.0f;
 const float yAccel = 0.0f;
 const float visDistance = 1.0f;
@@ -27,8 +27,8 @@ const bool zanglechange = true;
 
 class point { //each point is one of these
     public:
-    vector<float> position;
-    vector<float> velocity;
+    float position[2]={};
+    float velocity[2]={};
 };
 
 
@@ -38,18 +38,21 @@ void gravity(vector<point>& points) { //applies gravity
     float newAngle = atan2(yVector, xVector);
     float newForce = sqrt(xVector*xVector+yVector*yVector);
     for (point& p : points) {
-        p.velocity = {p.velocity[0] + newForce * sin(zAngle) * dt * cos(newAngle),p.velocity[1] + newForce * sin(zAngle) * dt * sin(newAngle)};
+        p.velocity[0] += newForce * sin(zAngle) * dt * cos(newAngle);
+        p.velocity[1] += newForce * sin(zAngle) * dt * sin(newAngle);
     }
 }
 
 
 void updatepos(vector<point>& points) {
     for (point& p : points) { //updates position and clamps
-        if (p.position == vector<float> {p.position[0] + p.velocity[0], (p.position[1] + p.velocity[1])}) {
-            p.velocity = {0,0};
+        if (p.position[0]==p.position[0] + p.velocity[0]&&p.position[1]==p.position[1] + p.velocity[1]){
+            p.velocity[0]=0;
+            p.velocity[1]=0;
             continue;
         }
-        p.position = {p.position[0] + p.velocity[0], p.position[1] + p.velocity[1]};
+        p.position[0]+=p.velocity[0];
+        p.position[1]+=p.velocity[1];
         if (p.position[0] > 16) {
             p.position[0] = 32 - p.position[0];
             p.velocity[0] *= -1*wallbounce;
@@ -135,16 +138,9 @@ int main() {
         gravity(points);
         interaction(points);
         updatepos(points);
-        if (anglechange) {
-            gAngle += 2.5f / 180 * numbers::pi; //change
-        }
-        if (zanglechange) {
-            zAngle += 1.0f/180 * numbers::pi;
-        }
-
 
         BeginDrawing();
-            vector<vector<int>> xy = {
+            bool xy[18][18] = {
                 {1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1},
                 {1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
                 {1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1},
